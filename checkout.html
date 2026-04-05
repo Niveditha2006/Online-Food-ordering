@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savoria — Checkout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+  --bg:          #f6f8fb;
+  --bg2:         #eef2f7;
+  --surface:     #ffffff;
+
+  --dark:        #0f172a;
+  --dark2:       #1e293b;
+
+  --accent:      #6366f1;   /* main brand */
+  --accent2:     #f59e0b;   /* highlight */
+
+  --text:        #0f172a;
+  --muted:       #64748b;
+
+  --border:      #e2e8f0;
+
+  --green:       #22c55e;   /* success (updated modern green) */
+  --red:         #ef4444;   /* error (better than old red) */
+
+  --radius:      18px;
+  --shadow:      0 6px 30px rgba(15,23,42,0.08);
+
+  --nav-h:       70px;
+}
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { background:var(--bg); color:var(--text); font-family:'Outfit',sans-serif; min-height:100vh; }
+    img  { display:block; }
+    button, input, textarea, select { font-family:inherit; }
+    a { text-decoration:none; }
+
+    /* ─── NAVBAR ─── */
+    .navbar {
+      position:sticky; top:0; z-index:100;
+      height:var(--nav-h);
+      background:rgba(251,247,240,0.96); backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 2rem;
+    }
+    .brand { font-family:'Fraunces',serif; font-size:2rem; font-weight:900; color:var(--dark); letter-spacing:-1.5px; }
+    .brand span { color:var(--accent); }
+    .brand em   { font-style:italic; color:var(--accent2); }
+    .back-link  { color:var(--muted); font-size:0.88rem; display:flex; align-items:center; gap:0.4rem; transition:color 0.2s; }
+    .back-link:hover { color:var(--accent); }
+
+    /* ─── PROGRESS STEPS ─── */
+    .progress {
+      display:flex; align-items:center; justify-content:center;
+      gap:0; max-width:540px; margin:2rem auto 0; padding:0 2rem;
+    }
+    .step { display:flex; flex-direction:column; align-items:center; gap:0.35rem; }
+    .step-dot {
+      width:34px; height:34px; border-radius:50%;
+      background:var(--bg2); border:2px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.78rem; font-weight:700; color:var(--muted); z-index:1;
+    }
+    .step.done .step-dot   { background:var(--green); border-color:var(--green); color:#fff; }
+    .step.active .step-dot { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .step-lbl { font-size:0.7rem; color:var(--muted); font-weight:500; white-space:nowrap; }
+    .step.active .step-lbl,.step.done .step-lbl { color:var(--text); }
+    .step-line { flex:1; height:2px; background:var(--border); position:relative; top:-9px; }
+    .step-line.done { background:var(--green); }
+
+    /* ─── PAGE WRAP ─── */
+    .page-wrap {
+      max-width:1060px; margin:2rem auto 5rem;
+      padding:0 2rem;
+      display:grid; grid-template-columns:1fr 340px; gap:2rem;
+      align-items:flex-start;
+    }
+
+    /* ─── SECTION CARDS ─── */
+    .section-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.7rem 1.8rem;
+      margin-bottom:1.2rem; box-shadow:var(--shadow);
+      transition:border-color 0.2s;
+    }
+    .section-card:focus-within { border-color:rgba(217,95,43,0.3); }
+
+    .sec-head { display:flex; align-items:center; gap:0.75rem; margin-bottom:1.4rem; }
+    .sec-num {
+      width:30px; height:30px; border-radius:50%;
+      background:var(--accent); color:#fff;
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.82rem; font-weight:700; flex-shrink:0;
+    }
+    .sec-title { font-family:'Fraunces',serif; font-size:1.12rem; font-weight:700; }
+
+    /* ─── FORM GRID ─── */
+    .form-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:1rem;
+    }
+    .field { display:flex; flex-direction:column; gap:0.38rem; }
+    .field.col2 { grid-column:span 2; }
+    .field label { font-size:0.79rem; font-weight:500; color:var(--muted); letter-spacing:0.2px; }
+    .field .req  { color:var(--accent); }
+
+    .field input,
+    .field textarea,
+    .field select {
+      background:var(--bg2); border:1.5px solid var(--border);
+      border-radius:10px; padding:0.72rem 1rem;
+      color:var(--text); font-size:0.9rem; outline:none;
+      transition:border-color 0.2s, box-shadow 0.2s;
+      width:100%;
+    }
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px rgba(217,95,43,0.12);
+    }
+    /* Validation error state */
+    .field input.err,
+    .field textarea.err { border-color:var(--red) !important; }
+    .field-err { font-size:0.75rem; color:var(--red); min-height:1.05rem; }
+    .field-hint{ font-size:0.72rem; color:var(--muted); }
+
+    .field select {
+      appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7e6e' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 1rem center;
+      padding-right:2.4rem;
+    }
+    .field textarea { resize:vertical; min-height:88px; }
+
+    /* ─── DELIVERY TIMING ─── */
+    .timing-row { display:flex; gap:0.75rem; }
+    .t-opt { flex:1; position:relative; }
+    .t-opt input[type=radio] { position:absolute; opacity:0; width:0; height:0; }
+    .t-opt label {
+      display:flex; flex-direction:column; gap:0.2rem;
+      padding:0.9rem 1rem; border:1.5px solid var(--border);
+      border-radius:12px; cursor:pointer; transition:all 0.2s;
+    }
+    .t-opt label .t-title { font-size:0.88rem; font-weight:600; color:var(--muted); }
+    .t-opt label .t-sub   { font-size:0.74rem; color:var(--muted); }
+    .t-opt input:checked + label { border-color:var(--accent); background:rgba(217,95,43,0.06); }
+    .t-opt input:checked + label .t-title { color:var(--accent); }
+    .t-opt label:hover { border-color:rgba(217,95,43,0.35); }
+
+    /* ─── PAYMENT OPTIONS ─── */
+    .pay-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.75rem; }
+    .p-opt { position:relative; }
+    .p-opt input[type=radio] { position:absolute; opacity:0; width:0; height:0; }
+    .p-opt label {
+      display:flex; flex-direction:column; align-items:center; gap:0.45rem;
+      padding:1rem 0.5rem; border:1.5px solid var(--border);
+      border-radius:12px; cursor:pointer; transition:all 0.2s;
+      font-size:0.81rem; font-weight:500; color:var(--muted); text-align:center;
+    }
+    .p-opt label .p-icon { font-size:1.6rem; }
+    .p-opt input:checked + label { border-color:var(--accent); color:var(--text); background:rgba(217,95,43,0.06); }
+    .p-opt label:hover { border-color:rgba(217,95,43,0.4); color:var(--text); }
+
+    /* ─── SUMMARY PANEL ─── */
+    .summary-panel {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); box-shadow:var(--shadow);
+      overflow:hidden; position:sticky;
+      top:calc(var(--nav-h) + 1rem);
+    }
+    .sum-head { padding:1.2rem 1.5rem; border-bottom:1px solid var(--border); }
+    .sum-head h2 { font-family:'Fraunces',serif; font-size:1.1rem; font-weight:700; }
+    .sum-items {
+      padding:0.75rem; max-height:240px; overflow-y:auto;
+      scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+    }
+    .si-row {
+      display:flex; align-items:center; gap:0.75rem;
+      padding:0.55rem 0.5rem; border-radius:8px; transition:background 0.15s;
+    }
+    .si-row:hover { background:var(--bg2); }
+    .si-row img { width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0; }
+    .si-info { flex:1; min-width:0; }
+    .si-name { font-size:0.82rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .si-qty  { font-size:0.74rem; color:var(--muted); }
+    .si-price{ font-size:0.84rem; font-weight:700; color:var(--accent); flex-shrink:0; }
+
+    .sum-totals { padding:0.8rem 1.5rem; border-top:1px solid var(--border); }
+    .s-line { display:flex; justify-content:space-between; font-size:0.84rem; color:var(--muted); margin-bottom:0.4rem; }
+    .s-line.big { color:var(--text); font-size:1.05rem; font-weight:700; padding-top:0.65rem; margin-top:0.3rem; border-top:1px solid var(--border); }
+
+    .sum-action { padding:1rem 1.5rem 1.4rem; border-top:1px solid var(--border); }
+    .btn-place {
+      display:block; width:100%;
+      background:var(--accent); color:#fff;
+      border:none; border-radius:50px; padding:0.95rem;
+      font-size:0.95rem; font-weight:700;
+      cursor:pointer; transition:background 0.2s, transform 0.15s;
+    }
+    .btn-place:hover { background:#c4521f; transform:scale(1.02); }
+    .btn-place:disabled { background:var(--muted); cursor:not-allowed; transform:none; }
+    .secure-note { text-align:center; font-size:0.72rem; color:var(--muted); margin-top:0.6rem; }
+
+    /* ─── SUCCESS MODAL ─── */
+    .modal-wrap {
+      position:fixed; inset:0;
+      background:rgba(28,23,18,0.75); backdrop-filter:blur(8px);
+      z-index:500; display:none;
+      align-items:center; justify-content:center; padding:1.5rem;
+    }
+    .modal-wrap.open { display:flex; }
+    .modal {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:24px; padding:3rem 2.5rem; max-width:460px; width:100%;
+      text-align:center; animation:modalIn 0.42s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes modalIn { from{opacity:0;transform:scale(0.7)} to{opacity:1;transform:scale(1)} }
+    .success-ring {
+      width:80px; height:80px; border-radius:50%;
+      background:rgba(46,125,50,0.12); border:3px solid var(--green);
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 1.5rem; font-size:2.5rem;
+    }
+    .modal-title { font-family:'Fraunces',serif; font-size:1.85rem; font-weight:900; margin-bottom:0.5rem; }
+    .modal-title em { font-style:italic; color:var(--accent); }
+    .modal-sub   { color:var(--muted); font-size:0.9rem; line-height:1.6; margin-bottom:0.5rem; }
+    .modal-oid   { color:var(--accent); font-size:0.85rem; font-weight:600; margin-bottom:2rem; }
+    .eta-badge {
+      display:inline-flex; align-items:center; gap:0.45rem;
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:50px; padding:0.5rem 1.2rem;
+      font-size:0.9rem; font-weight:600; color:var(--accent2); margin-bottom:2rem;
+    }
+    .btn-modal-back {
+      display:inline-block; background:var(--accent); color:#fff;
+      border-radius:50px; padding:0.8rem 2.4rem;
+      font-weight:700; font-size:0.93rem; transition:background 0.2s;
+    }
+    .btn-modal-back:hover { background:#c4521f; }
+
+    @media (max-width:780px) {
+      .page-wrap { grid-template-columns:1fr; }
+      .summary-panel { position:static; }
+      .form-grid { grid-template-columns:1fr; }
+      .field.col2 { grid-column:span 1; }
+      .timing-row { flex-direction:column; }
+    }
+    @media (max-width:500px) {
+      .page-wrap { padding:0 1rem; }
+      .pay-grid  { grid-template-columns:repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="menu.html" class="brand">Sav<span>or</span><em>ia</em></a>
+  <a href="cart.html" class="back-link">← Back to Cart</a>
+</nav>
+
+<!-- PROGRESS -->
+<div class="progress">
+  <div class="step done">
+    <div class="step-dot">✓</div>
+    <span class="step-lbl">Menu</span>
+  </div>
+  <div class="step-line done"></div>
+  <div class="step done">
+    <div class="step-dot">✓</div>
+    <span class="step-lbl">Cart</span>
+  </div>
+  <div class="step-line done"></div>
+  <div class="step active">
+    <div class="step-dot">3</div>
+    <span class="step-lbl">Checkout</span>
+  </div>
+</div>
+
+<!-- PAGE WRAP -->
+<div class="page-wrap">
+
+  <!-- ═══ CHECKOUT FORM ═══ -->
+  <div class="checkout-form">
+
+    <!-- 1. Contact -->
+    <div class="section-card">
+      <div class="sec-head">
+        <span class="sec-num">1</span>
+        <span class="sec-title">Contact Details</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="firstName">First Name <span class="req">*</span></label>
+          <input type="text" id="firstName" placeholder="Arjun" autocomplete="given-name" />
+          <span class="field-err" id="errFirstName"></span>
+        </div>
+        <div class="field">
+          <label for="lastName">Last Name <span class="req">*</span></label>
+          <input type="text" id="lastName" placeholder="Sharma" autocomplete="family-name" />
+          <span class="field-err" id="errLastName"></span>
+        </div>
+        <div class="field">
+          <label for="email">Email <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="arjun@email.com" autocomplete="email" />
+          <span class="field-err" id="errEmail"></span>
+        </div>
+        <!--
+          JS Validation: phone required + valid 10-digit Indian mobile format
+        -->
+        <div class="field">
+          <label for="phone">Phone Number <span class="req">*</span></label>
+          <input
+            type="tel"
+            id="phone"
+            placeholder="98765 43210"
+            autocomplete="tel"
+            maxlength="14"
+            oninput="liveValidatePhone(this)"
+          />
+          <span class="field-err" id="errPhone"></span>
+          <span class="field-hint">10-digit mobile number</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Delivery Address — JS Validation: address required -->
+    <div class="section-card">
+      <div class="sec-head">
+        <span class="sec-num">2</span>
+        <span class="sec-title">Delivery Address</span>
+      </div>
+      <div class="form-grid">
+        <!--
+          JS Validation: address is required — validated in placeOrder()
+          and live-validated on input via liveValidateAddress()
+        -->
+        <div class="field col2">
+          <label for="address">Street Address <span class="req">*</span></label>
+          <input
+            type="text"
+            id="address"
+            placeholder="123, MG Road, Near Central Park"
+            autocomplete="street-address"
+            oninput="liveValidateAddress(this)"
+          />
+          <span class="field-err" id="errAddress"></span>
+        </div>
+        <div class="field">
+          <label for="city">City <span class="req">*</span></label>
+          <input type="text" id="city" placeholder="Chennai" autocomplete="address-level2" />
+          <span class="field-err" id="errCity"></span>
+        </div>
+        <div class="field">
+          <label for="pincode">PIN Code <span class="req">*</span></label>
+          <input type="text" id="pincode" placeholder="600001" maxlength="6" oninput="liveValidatePin(this)" />
+          <span class="field-err" id="errPincode"></span>
+        </div>
+        <div class="field">
+          <label for="state">State</label>
+          <select id="state">
+            <option value="">Select state</option>
+            <option>Andhra Pradesh</option><option>Tamil Nadu</option>
+            <option>Karnataka</option><option>Kerala</option>
+            <option>Maharashtra</option><option>Delhi</option>
+            <option>West Bengal</option><option>Telangana</option>
+            <option>Gujarat</option><option>Rajasthan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="landmark">Landmark (Optional)</label>
+          <input type="text" id="landmark" placeholder="Near Apollo Hospital" />
+        </div>
+        <div class="field col2">
+          <label for="instructions">Delivery Instructions (Optional)</label>
+          <textarea id="instructions" placeholder="Leave at door, call on arrival…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Delivery Timing -->
+    <div class="section-card">
+      <div class="sec-head">
+        <span class="sec-num">3</span>
+        <span class="sec-title">Delivery Time</span>
+      </div>
+      <div class="timing-row">
+        <div class="t-opt">
+          <input type="radio" name="timing" id="asap" value="asap" checked />
+          <label for="asap">
+            <span class="t-title">⚡ ASAP</span>
+            <span class="t-sub">25–40 minutes</span>
+          </label>
+        </div>
+        <div class="t-opt">
+          <input type="radio" name="timing" id="schedule" value="schedule" />
+          <label for="schedule">
+            <span class="t-title">🗓️ Schedule</span>
+            <span class="t-sub">Choose a time slot</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Payment -->
+    <div class="section-card">
+      <div class="sec-head">
+        <span class="sec-num">4</span>
+        <span class="sec-title">Payment Method</span>
+      </div>
+      <div class="pay-grid">
+        <div class="p-opt">
+          <input type="radio" name="payment" id="upi" value="upi" checked />
+          <label for="upi"><span class="p-icon">📱</span>UPI / GPay</label>
+        </div>
+        <div class="p-opt">
+          <input type="radio" name="payment" id="card" value="card" />
+          <label for="card"><span class="p-icon">💳</span>Debit / Credit Card</label>
+        </div>
+        <div class="p-opt">
+          <input type="radio" name="payment" id="cod" value="cod" />
+          <label for="cod"><span class="p-icon">💵</span>Cash on Delivery</label>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /checkout-form -->
+
+  <!-- ═══ ORDER SUMMARY PANEL ═══ -->
+  <aside class="summary-panel">
+    <div class="sum-head"><h2>Your Order</h2></div>
+    <div class="sum-items" id="sumItems">
+      <p style="color:var(--muted);font-size:0.85rem;padding:1rem;text-align:center;">Loading…</p>
+    </div>
+    <div class="sum-totals">
+      <div class="s-line"><span>Subtotal</span><span id="oSub">₹0</span></div>
+      <div class="s-line"><span>Delivery</span><span id="oDel">₹0</span></div>
+      <div class="s-line"><span>Tax (5%)</span><span id="oTax">₹0</span></div>
+      <div class="s-line big"><span>Total</span><span id="oTotal">₹0</span></div>
+    </div>
+    <div class="sum-action">
+      <button class="btn-place" id="placeBtn" onclick="placeOrder()">Place Order 🎉</button>
+      <p class="secure-note">🔒 256-bit SSL Encrypted · Safe Checkout</p>
+    </div>
+  </aside>
+
+</div><!-- /page-wrap -->
+
+<!-- ═══ SUCCESS MODAL ═══ -->
+<div class="modal-wrap" id="successModal">
+  <div class="modal">
+    <div class="success-ring">✅</div>
+    <h2 class="modal-title">Order <em>Confirmed!</em></h2>
+    <p class="modal-sub">Your food is being prepared with love and care.</p>
+    <p class="modal-oid" id="modalOrderId">Order #SAV-00000</p>
+    <div class="eta-badge">🛵 Estimated Arrival: 30–40 min</div><br />
+    <a href="menu.html" class="btn-modal-back" onclick="clearCart()">Order More Food</a>
+  </div>
+</div>
+
+<script>
+/* ── LOAD CART ── */
+let cart = JSON.parse(localStorage.getItem('savoria_cart') || '[]');
+
+/* ── RENDER ORDER SUMMARY ITEMS ── */
+function renderSummary() {
+  const wrap = document.getElementById('sumItems');
+  if (!cart.length) {
+    wrap.innerHTML = `<p style="color:var(--muted);font-size:0.85rem;padding:1.2rem;text-align:center;">
+      Cart empty. <a href="menu.html" style="color:var(--accent);">Go to menu</a></p>`;
+    return;
+  }
+  wrap.innerHTML = cart.map(i => `
+    <div class="si-row">
+      <img src="${i.img}" alt="${i.name}" />
+      <div class="si-info">
+        <p class="si-name">${i.name}</p>
+        <p class="si-qty">× ${i.qty}</p>
+      </div>
+      <span class="si-price">₹${i.price * i.qty}</span>
+    </div>`).join('');
+
+  // Real-time totals
+  const sub   = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const del   = sub > 0 ? 49 : 0;
+  const tax   = Math.round(sub * 0.05);
+  const total = sub + del + tax;
+  document.getElementById('oSub').textContent   = `₹${sub}`;
+  document.getElementById('oDel').textContent   = `₹${del}`;
+  document.getElementById('oTax').textContent   = `₹${tax}`;
+  document.getElementById('oTotal').textContent = `₹${total}`;
+}
+
+/* ═══════════════════════════════════════════════
+   JS VALIDATION HELPERS
+═══════════════════════════════════════════════ */
+
+/* Set or clear an error on a field */
+function setFieldError(inputId, errId, message) {
+  const inp = document.getElementById(inputId);
+  const err = document.getElementById(errId);
+  if (inp) inp.classList.toggle('err', !!message);
+  if (err) err.textContent = message;
+  return !message;   // returns true if no error
+}
+
+/* JS Validation: phone — required + 10-digit Indian format */
+function validatePhone(val) {
+  const stripped = val.replace(/[\s\-\+]/g, '');
+  // Accept 10-digit numbers starting with 6-9, or with 91 prefix
+  return /^[6-9]\d{9}$/.test(stripped) || /^91[6-9]\d{9}$/.test(stripped);
+}
+
+/* Live phone validation on input */
+function liveValidatePhone(input) {
+  const v = input.value.trim();
+  if (!v) {
+    setFieldError('phone', 'errPhone', '');
+    return;
+  }
+  if (!validatePhone(v)) {
+    setFieldError('phone', 'errPhone', 'Enter a valid 10-digit mobile number.');
+  } else {
+    setFieldError('phone', 'errPhone', '');
+  }
+}
+
+/* JS Validation: address — required, min length */
+function validateAddress(val) {
+  return val.trim().length >= 8;
+}
+
+/* Live address validation on input */
+function liveValidateAddress(input) {
+  const v = input.value.trim();
+  if (v && !validateAddress(v)) {
+    setFieldError('address', 'errAddress', 'Address is too short. Please provide a full address.');
+  } else {
+    setFieldError('address', 'errAddress', '');
+  }
+}
+
+/* Live PIN validation */
+function liveValidatePin(input) {
+  const v = input.value.trim();
+  if (v && !/^\d{6}$/.test(v)) {
+    setFieldError('pincode', 'errPincode', 'Enter a valid 6-digit PIN code.');
+  } else {
+    setFieldError('pincode', 'errPincode', '');
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   PLACE ORDER — full JS validation on submit
+═══════════════════════════════════════════════ */
+function placeOrder() {
+  let ok = true;
+
+  /* ── Required text fields ── */
+  const reqFields = [
+    ['firstName', 'errFirstName', 'First name is required.'],
+    ['lastName',  'errLastName',  'Last name is required.'],
+    ['city',      'errCity',      'City is required.'],
+  ];
+  reqFields.forEach(([fid, eid, msg]) => {
+    const val = document.getElementById(fid).value.trim();
+    if (!val) { setFieldError(fid, eid, msg); ok = false; }
+    else        setFieldError(fid, eid, '');
+  });
+
+  /* ── Email ── */
+  const email = document.getElementById('email').value.trim();
+  if (!email) {
+    setFieldError('email', 'errEmail', 'Email is required.'); ok = false;
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setFieldError('email', 'errEmail', 'Enter a valid email address.'); ok = false;
+  } else {
+    setFieldError('email', 'errEmail', '');
+  }
+
+  /* ── Phone — required + format ── */
+  const phone = document.getElementById('phone').value.trim();
+  if (!phone) {
+    setFieldError('phone', 'errPhone', 'Phone number is required.'); ok = false;
+  } else if (!validatePhone(phone)) {
+    setFieldError('phone', 'errPhone', 'Enter a valid 10-digit mobile number.'); ok = false;
+  } else {
+    setFieldError('phone', 'errPhone', '');
+  }
+
+  /* ── Address — required ── */
+  const address = document.getElementById('address').value.trim();
+  if (!address) {
+    setFieldError('address', 'errAddress', 'Delivery address is required.'); ok = false;
+  } else if (!validateAddress(address)) {
+    setFieldError('address', 'errAddress', 'Please enter your complete street address.'); ok = false;
+  } else {
+    setFieldError('address', 'errAddress', '');
+  }
+
+  /* ── PIN code format ── */
+  const pin = document.getElementById('pincode').value.trim();
+  if (!pin) {
+    setFieldError('pincode', 'errPincode', 'PIN code is required.'); ok = false;
+  } else if (!/^\d{6}$/.test(pin)) {
+    setFieldError('pincode', 'errPincode', 'Enter a valid 6-digit PIN code.'); ok = false;
+  } else {
+    setFieldError('pincode', 'errPincode', '');
+  }
+
+  /* ── Empty cart check ── */
+  if (!cart.length) {
+    alert('Your cart is empty! Please add items from the menu.');
+    return;
+  }
+
+  /* ── If any error, scroll to first red field ── */
+  if (!ok) {
+    const firstErr = document.querySelector('input.err, textarea.err');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  /* ── All valid: show loading then success modal ── */
+  const btn = document.getElementById('placeBtn');
+  btn.disabled    = true;
+  btn.textContent = '⏳ Placing your order…';
+
+  setTimeout(() => {
+    const oid = 'SAV-' + Math.floor(10000 + Math.random() * 90000);
+    document.getElementById('modalOrderId').textContent = `Order #${oid}`;
+    document.getElementById('successModal').classList.add('open');
+  }, 1400);
+}
+
+function clearCart() {
+  localStorage.removeItem('savoria_cart');
+}
+
+/* ── INIT ── */
+renderSummary();
+</script>
+</body>
+</html>
